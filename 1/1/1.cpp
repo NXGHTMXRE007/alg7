@@ -8,7 +8,6 @@
 #include <cctype>
 using namespace std;
 
-// 1. Проверка HTML-тегов
 bool checkHTML(string s) {
     stack<string> st;
 
@@ -19,7 +18,7 @@ bool checkHTML(string s) {
         if (j == string::npos) return false;
 
         string tag = s.substr(i + 1, j - i - 1);
-        if (tag.empty() || tag[0] == '!' || tag[0] == '?') {
+        if (tag.empty()) {
             i = j;
             continue;
         }
@@ -30,18 +29,17 @@ bool checkHTML(string s) {
         if (close) tag.erase(0, 1);
         if (self) tag.pop_back();
 
-        string name = tag.substr(0, tag.find_first_of(" \t"));
 
-        if (name == "br" || name == "img" || name == "hr" ||
-            name == "input" || name == "meta" || name == "link")
+        if (tag == "br" || tag == "img" || tag == "hr" ||
+            tag == "input" || tag == "meta" || tag == "link")
             self = true;
 
         if (close) {
-            if (st.empty() || st.top() != name) return false;
+            if (st.empty() || st.top() != tag) return false;
             st.pop();
         }
         else if (!self) {
-            st.push(name);
+            st.push(tag);
         }
 
         i = j;
@@ -50,7 +48,6 @@ bool checkHTML(string s) {
     return st.empty();
 }
 
-// 2. Удаление четных чисел из очереди
 void removeEven(queue<int>& q) {
     int n = q.size();
 
@@ -61,12 +58,10 @@ void removeEven(queue<int>& q) {
     }
 }
 
-// 3. Проверка палиндрома
 bool palindrome(string s) {
     deque<char> d;
 
     for (unsigned char c : s) {
-        if (isalnum(c))
             d.push_back(tolower(c));
     }
 
@@ -81,21 +76,6 @@ bool palindrome(string s) {
     return true;
 }
 
-// 4. Приоритетная очередь
-void priorityQueueExample() {
-    priority_queue<int> pq;
-
-    pq.push(5);
-    pq.push(2);
-    pq.push(10);
-    pq.push(7);
-
-    while (!pq.empty()) {
-        cout << pq.top() << " ";
-        pq.pop();
-    }
-    cout << endl;
-}
 
 int main() {
     cout << "HTML: "
@@ -113,11 +93,8 @@ int main() {
     }
 
     cout << "\nPalindrome: "
-        << (palindrome("А роза упала на лапу Азора") ? "Yes" : "No")
+        << (palindrome("ABCDDCBA") ? "Yes" : "No")
         << endl;
-
-    cout << "Priority queue: ";
-    priorityQueueExample();
 
     return 0;
 }
