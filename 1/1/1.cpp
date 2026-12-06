@@ -1,100 +1,130 @@
-﻿
-#include <iostream>
-#include <stack>
-#include <queue>
-#include <deque>
-#include <string>
+﻿#include <iostream>
+#include <vector>
 #include <algorithm>
-#include <cctype>
+#include <iomanip>
+
 using namespace std;
 
-bool checkHTML(string s) {
-    stack<string> st;
-
-    for (int i = 0; i < s.size(); i++) {
-        if (s[i] != '<') continue;
-
-        int j = s.find('>', i);
-        if (j == string::npos) return false;
-
-        string tag = s.substr(i + 1, j - i - 1);
-        if (tag.empty()) {
-            i = j;
-            continue;
-        }
-
-        bool close = tag[0] == '/';
-        bool self = tag.back() == '/';
-
-        if (close) tag.erase(0, 1);
-        if (self) tag.pop_back();
-
-
-        if (tag == "br" || tag == "img" || tag == "hr" ||
-            tag == "input" || tag == "meta" || tag == "link")
-            self = true;
-
-        if (close) {
-            if (st.empty() || st.top() != tag) return false;
-            st.pop();
-        }
-        else if (!self) {
-            st.push(tag);
-        }
-
-        i = j;
-    }
-
-    return st.empty();
+long long factorial(int n) {
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
 }
 
-void removeEven(queue<int>& q) {
-    int n = q.size();
+int tribonacci(int n) {
+    if (n == 0 || n == 1) return 0;
+    if (n == 2) return 1;
+    return tribonacci(n - 1) + tribonacci(n - 2) + tribonacci(n - 3);
+}
 
-    while (n--) {
-        int x = q.front();
-        q.pop();
-        if (x % 2 != 0) q.push(x);
+const int MAZE_SIZE = 4;
+char maze[MAZE_SIZE][MAZE_SIZE] = {
+    {'S', '.', '#', '.'},
+    {'.', '.', '#', '.'},
+    {'#', '.', '.', '.'},
+    {'.', '#', '.', 'F'}
+};
+bool visited[MAZE_SIZE][MAZE_SIZE] = { false };
+
+bool findPath(int x, int y) {
+    if (x < 0 || x >= MAZE_SIZE || y < 0 || y >= MAZE_SIZE) return false;
+    if (maze[x][y] == '#' || visited[x][y]) return false;
+    if (maze[x][y] == 'F') return true;
+
+    visited[x][y] = true;
+    if (maze[x][y] != 'S') maze[x][y] = '*';
+
+    if (findPath(x + 1, y) || findPath(x - 1, y) || findPath(x, y + 1) || findPath(x, y - 1)) {
+        return true;
+    }
+
+    if (maze[x][y] != 'S') maze[x][y] = '.';
+    return false;
+}
+
+void bubbleSort(int arr[], int n) {
+    for (int i = 0; i < n - 1; ++i) {
+        bool swapped = false;
+        for (int j = 0; j < n - i - 1; ++j) {
+            if (arr[j] > arr[j + 1]) {
+                swap(arr[j], arr[j + 1]);
+                swapped = true;
+            }
+        }
+        if (!swapped) break;
     }
 }
 
-bool palindrome(string s) {
-    deque<char> d;
 
-    for (unsigned char c : s) {
-            d.push_back(tolower(c));
+void insertionSort(int arr[], int n) {
+    for (int i = 1; i < n; ++i) {
+        int key = arr[i];
+        int j = i - 1;
+        while (j >= 0 && arr[j] > key) {
+            arr[j + 1] = arr[j];
+            j--;
+        }
+        arr[j + 1] = key;
     }
-
-    while (d.size() > 1) {
-        if (d.front() != d.back())
-            return false;
-
-        d.pop_front();
-        d.pop_back();
-    }
-
-    return true;
 }
+
+
+void selectionSort(int arr[], int n) {
+    for (int i = 0; i < n - 1; ++i) {
+        int minIndex = i;
+        for (int j = i + 1; j < n; ++j) {
+            if (arr[j] < arr[minIndex]) minIndex = j;
+        }
+        if (minIndex != i) swap(arr[i], arr[minIndex]);
+    }
+}
+
+void printArray(const int arr[], int n) {
+    for (int i = 0; i < n; ++i) cout << arr[i] << " ";
+    cout << endl;
+}
+
 
 
 int main() {
-    cout << "HTML: "
-        << (checkHTML("<html><body></body></html>") ? "OK" : "Error")
-        << endl;
+    setlocale(LC_ALL, "ru");
 
-    queue<int> q;
-    for (int x : {1, 2, 3, 4, 5, 6}) q.push(x);
+    cout << "Факториал 5! = " << factorial(5) << endl;
 
-    removeEven(q);
-    cout << "Queue: ";
-    while (!q.empty()) {
-        cout << q.front() << " ";
-        q.pop();
+    cout << "7-е число Трибоначчи: " << tribonacci(7) << endl;
+
+    cout << "Обход лабиринта" << endl;
+    if (findPath(0, 0)) {
+        cout << "Путь найден:" << endl;
+        for (int i = 0; i < MAZE_SIZE; ++i) {
+            for (int j = 0; j < MAZE_SIZE; ++j) cout << maze[i][j] << " ";
+            cout << endl;
+        }
+    }
+    else {
+        cout << "Путь не найден." << endl;
     }
 
-    cout << "\nPalindrome: "
-        << (palindrome("ABCDDCBA") ? "Yes" : "No")
-        << endl;
 
+    const int n = 7;
+    int arr[n] = { 64, 25, 12, 22, 11, 90, 25 };
+    int arr2[n] = { 64, 25, 12, 22, 11, 90, 25 };
+    int arr3[n] = { 64, 25, 12, 22, 11, 90, 25 };
+
+    cout << "Исходный массив: ";
+    printArray(arr, n);
+    cout << endl;
+
+    bubbleSort(arr, n);
+    cout << "Пузырьковая сортировка: ";
+    printArray(arr, n);
+
+
+    insertionSort(arr2, n);
+    cout << "Сортировка вставками:   ";
+    printArray(arr2, n);
+
+    selectionSort(arr3, n);
+    cout << "Сортировка выбором:     ";
+    printArray(arr3, n);
     return 0;
 }
